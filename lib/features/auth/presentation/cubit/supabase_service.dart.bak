@@ -1,0 +1,29 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class SupabaseService {
+  static final _client = Supabase.instance.client;
+
+  static Future<bool> login(String email, String password) async {
+    final response = await _client.auth.signInWithPassword(
+      email: email,
+      password: password,
+    );
+    return response.user != null;
+  }
+
+  static Future<bool> register(String email, String password) async {
+    final response = await _client.auth.signUp(
+      email: email,
+      password: password,
+    );
+
+    if (response.user != null) {
+      await _client.from('profiles').insert({
+        'id': response.user!.id,
+        'email': response.user!.email,
+      });
+        return true;
+    }
+    return false;
+  }
+}
